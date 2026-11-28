@@ -221,7 +221,7 @@ export default function HomePage() {
 
           <div className="relative mx-auto aspect-[4/5] w-full max-w-md">
             <Image
-              src={asset("/images/naturos-device.png")}
+              src={asset("/images/naturos-device.webp")}
               alt="Illustration of the NaturOS device: a soft, cream-coloured box with a small landscape screen and two probes pushed into the soil."
               fill
               priority
@@ -248,7 +248,7 @@ export default function HomePage() {
         <div className="container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div className="relative order-last aspect-[4/5] overflow-hidden rounded-2xl bg-card shadow-soft lg:order-first">
             <Image
-              src={asset("/images/energy-awareness-device.jpeg")}
+              src={asset("/images/energy-awareness-device.webp")}
               alt="Hand-drawn illustration of a hand holding an energy monitor with a small landscape on its screen."
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
