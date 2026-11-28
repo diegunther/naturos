@@ -1,104 +1,65 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: ["class"], // Keep dark mode option, but default to new light theme
-  content: [
-    "./pages/**/*.{ts,tsx}",
-    "./components/**/*.{ts,tsx}",
-    "./app/**/*.{ts,tsx}",
-    "./src/**/*.{ts,tsx}",
-    "*.{js,ts,jsx,tsx,mdx}",
-  ],
+  darkMode: ["class"],
+  content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     container: {
       center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
+      padding: { DEFAULT: "1.25rem", md: "2rem" },
+      screens: { "2xl": "1280px" },
     },
     extend: {
       fontFamily: {
-        sans: ["var(--font-inter)", "sans-serif"],
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-fraunces)", "Georgia", "serif"],
         handwritten: ["var(--font-caveat)", "cursive"],
       },
       colors: {
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))", // Page background
-        foreground: "hsl(var(--foreground))", // Default text
-        primary: {
-          DEFAULT: "hsl(var(--primary))", // Soft Sage Green
-          foreground: "hsl(var(--primary-foreground))", // Text on primary
+        background: "hsl(var(--background))",
+        foreground: "hsl(var(--foreground))",
+        primary: { DEFAULT: "hsl(var(--primary))", foreground: "hsl(var(--primary-foreground))" },
+        secondary: { DEFAULT: "hsl(var(--secondary))", foreground: "hsl(var(--secondary-foreground))" },
+        muted: { DEFAULT: "hsl(var(--muted))", foreground: "hsl(var(--muted-foreground))" },
+        accent: { DEFAULT: "hsl(var(--accent))", foreground: "hsl(var(--accent-foreground))" },
+        destructive: { DEFAULT: "hsl(var(--destructive))", foreground: "hsl(var(--destructive-foreground))" },
+        popover: { DEFAULT: "hsl(var(--popover))", foreground: "hsl(var(--popover-foreground))" },
+        card: { DEFAULT: "hsl(var(--card))", foreground: "hsl(var(--card-foreground))" },
+        ochre: "hsl(var(--ochre))",
+        ok: { DEFAULT: "hsl(var(--ok))", bg: "hsl(var(--ok-bg))" },
+        warn: { DEFAULT: "hsl(var(--warn))", bg: "hsl(var(--warn-bg))" },
+        bad: { DEFAULT: "hsl(var(--bad))", bg: "hsl(var(--bad-bg))" },
+        chart: {
+          1: "hsl(var(--chart-1))",
+          2: "hsl(var(--chart-2))",
+          3: "hsl(var(--chart-3))",
+          4: "hsl(var(--chart-4))",
         },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))", // Light Beige/Cream
-          foreground: "hsl(var(--secondary-foreground))", // Text on secondary
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))", // Lighter gray/beige for muted elements
-          foreground: "hsl(var(--muted-foreground))", // Muted text
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))", // Dusty Rose or Soft Teal
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))", // Card background
-          foreground: "hsl(var(--card-foreground))",
-        },
-        // For subtle textures or elements
-        "brand-soft-leaf": "hsla(var(--primary), 0.1)",
-        "brand-watercolor-wash": "hsla(var(--accent), 0.05)",
       },
       borderRadius: {
-        lg: "var(--radius)", // Slightly softer radius
-        md: "calc(var(--radius) - 4px)",
-        sm: "calc(var(--radius) - 6px)",
+        xl: "calc(var(--radius) + 4px)",
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
       },
       boxShadow: {
-        "soft-sm": "0 2px 4px rgba(0,0,0,0.03)",
-        "soft-md": "0 4px 8px rgba(0,0,0,0.04)",
-        "soft-lg": "0_8px_16px_rgba(0,0,0,0.05)",
-      },
-      backgroundImage: {
-        "subtle-leaf-pattern": "url('/images/textures/subtle-leaf-pattern.png')",
-        "watercolor-paper-texture": "url('/images/textures/watercolor-paper.png')", // Added new texture
+        soft: "0 1px 2px hsl(140 30% 10% / 0.04), 0 4px 16px hsl(140 30% 10% / 0.05)",
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-10px)" },
         },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
-        sprout: {
-          "0%": { transform: "scale(0.5) translateY(10px)", opacity: "0" },
-          "50%": { opacity: "1" },
-          "100%": { transform: "scale(1) translateY(0px)", opacity: "1" },
-        },
-        fadeIn: {
-          from: { opacity: "0" },
-          to: { opacity: "1" },
-        },
-        "bg-pan": {
-          "0%": { backgroundPosition: "0% 50%" },
-          "50%": { backgroundPosition: "100% 50%" },
-          "100%": { backgroundPosition: "0% 50%" },
+        pulseRing: {
+          "0%": { transform: "scale(0.9)", opacity: "0.6" },
+          "100%": { transform: "scale(1.6)", opacity: "0" },
         },
       },
       animation: {
-        "accordion-down": "accordion-down 0.2s ease-out",
-        "accordion-up": "accordion-up 0.2s ease-out",
-        sprout: "sprout 0.8s ease-out forwards",
-        fadeIn: "fadeIn 0.5s ease-in-out",
-        "bg-pan": "bg-pan 15s ease-in-out infinite",
+        float: "float 6s ease-in-out infinite",
+        "pulse-ring": "pulseRing 2.4s ease-out infinite",
       },
     },
   },

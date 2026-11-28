@@ -2,66 +2,81 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+  Colours come from the NaturOS brand sheet: pale sage paper, deep forest green, a warm ochre.
+  Every text/background pair below meets WCAG 2.2 AA (4.5:1 for body text, 3:1 for UI borders).
+*/
 @layer base {
   :root {
-    /* Light Theme - Soft, Muted, Earthy */
-    --background: 45 30% 96%; /* Very light creamy beige */
-    --foreground: 45 15% 25%; /* Soft, dark earthy brown/gray */
+    --background: 80 25% 95%;
+    --foreground: 140 25% 12%;
+    --card: 80 30% 98%;
+    --card-foreground: 140 25% 12%;
+    --popover: 80 30% 98%;
+    --popover-foreground: 140 25% 12%;
+    --primary: 140 35% 26%;
+    --primary-foreground: 80 30% 97%;
+    --secondary: 85 25% 88%;
+    --secondary-foreground: 140 25% 16%;
+    --muted: 85 20% 90%;
+    --muted-foreground: 140 10% 33%;
+    --accent: 85 28% 87%;
+    --accent-foreground: 140 25% 14%;
+    --destructive: 0 65% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 85 15% 82%;
+    --input: 100 8% 50%;
+    --ring: 140 45% 30%;
+    --ochre: 38 65% 42%;
 
-    --card: 45 30% 99%; /* Slightly off-white for cards */
-    --card-foreground: 45 15% 25%;
+    --ok: 140 50% 24%;
+    --ok-bg: 120 35% 89%;
+    --warn: 32 90% 27%;
+    --warn-bg: 45 85% 88%;
+    --bad: 0 65% 36%;
+    --bad-bg: 0 70% 93%;
 
-    --popover: 45 30% 99%;
-    --popover-foreground: 45 15% 25%;
+    --chart-1: 140 45% 30%;
+    --chart-2: 205 65% 40%;
+    --chart-3: 35 80% 40%;
+    --chart-4: 285 30% 45%;
 
-    --primary: 90 35% 60%; /* Soft Sage Green */
-    --primary-foreground: 45 30% 98%; /* Light text for primary bg */
-
-    --secondary: 40 40% 92%; /* Light Beige/Cream for secondary elements */
-    --secondary-foreground: 45 15% 35%;
-
-    --muted: 40 30% 88%; /* Lighter beige for muted elements */
-    --muted-foreground: 45 15% 45%; /* Muted text color */
-
-    --accent: 30 60% 75%; /* Dusty Rose / Soft Terracotta */
-    --accent-foreground: 45 30% 98%;
-
-    --destructive: 0 60% 60%; /* Soft red */
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 45 20% 88%; /* Soft border color */
-    --input: 45 25% 94%; /* Light input background */
-    --ring: 90 35% 65%; /* Ring color matching primary */
-
-    --radius: 0.8rem; /* Softer border radius */
+    --radius: 0.75rem;
   }
 
   .dark {
-    /* A complementary dark theme, keeping the soft/muted feel */
-    --background: 220 15% 12%;
-    --foreground: 45 20% 85%;
+    --background: 140 18% 8%;
+    --foreground: 80 20% 90%;
+    --card: 140 15% 11%;
+    --card-foreground: 80 20% 90%;
+    --popover: 140 15% 11%;
+    --popover-foreground: 80 20% 90%;
+    --primary: 100 35% 68%;
+    --primary-foreground: 140 30% 9%;
+    --secondary: 140 12% 17%;
+    --secondary-foreground: 80 20% 88%;
+    --muted: 140 12% 15%;
+    --muted-foreground: 90 10% 70%;
+    --accent: 140 12% 19%;
+    --accent-foreground: 80 20% 94%;
+    --destructive: 0 75% 68%;
+    --destructive-foreground: 0 30% 10%;
+    --border: 140 10% 21%;
+    --input: 120 6% 46%;
+    --ring: 100 40% 65%;
+    --ochre: 40 75% 62%;
 
-    --card: 220 15% 18%;
-    --card-foreground: 45 20% 85%;
+    --ok: 120 45% 72%;
+    --ok-bg: 140 30% 15%;
+    --warn: 42 85% 66%;
+    --warn-bg: 35 40% 15%;
+    --bad: 0 80% 76%;
+    --bad-bg: 0 35% 16%;
 
-    --popover: 220 15% 15%;
-    --popover-foreground: 45 20% 85%;
-
-    --primary: 90 30% 50%; /* Muted Sage Green for dark */
-    --primary-foreground: 45 20% 90%;
-
-    --secondary: 220 10% 22%;
-    --secondary-foreground: 45 20% 80%;
-
-    --muted: 220 10% 28%;
-    --muted-foreground: 45 15% 65%;
-
-    --accent: 30 50% 60%; /* Muted Dusty Rose for dark */
-    --accent-foreground: 45 20% 90%;
-
-    --border: 220 10% 25%;
-    --input: 220 10% 20%;
-    --ring: 90 30% 55%;
+    --chart-1: 110 40% 62%;
+    --chart-2: 205 70% 68%;
+    --chart-3: 40 80% 62%;
+    --chart-4: 285 40% 72%;
   }
 }
 
@@ -69,210 +84,53 @@
   * {
     @apply border-border;
   }
-  body {
-    @apply bg-background text-foreground font-sans;
-    /* Changed to watercolor paper texture */
-    @apply bg-watercolor-paper-texture bg-repeat bg-blend-overlay opacity-90;
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
   }
-
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
   h1,
   h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    /* Optionally use a slightly more decorative font for headings if desired */
-    /* @apply font-medium; */
+  h3 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.25);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 3px;
   }
 }
 
-/* Example of a whimsical section divider class */
-.vine-divider {
-  @apply h-1 bg-primary rounded-full w-24 my-8 mx-auto opacity-50;
-  /* More complex SVG or image-based dividers would be custom components */
-}
-
-/* Custom Animations for Reading Labels - MORE ALIVE & FUN! */
-
-@keyframes haptic-container-shake {
-  0%,
-  100% {
-    transform: translateX(0) rotate(0);
+@layer components {
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground;
   }
-  10%,
-  30%,
-  50%,
-  70%,
-  90% {
-    transform: translateX(-3px) rotate(-2deg);
+  .section {
+    @apply py-20 md:py-28;
   }
-  20%,
-  40%,
-  60%,
-  80% {
-    transform: translateX(3px) rotate(2deg);
-  }
-  25%,
-  75% {
-    transform: scale(1.03);
-  }
-  50% {
-    transform: scale(0.97) translateX(-1px) rotate(1deg);
+  .prose-body {
+    @apply text-base leading-relaxed text-muted-foreground md:text-lg;
   }
 }
 
-@keyframes haptic-icon-throb {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.8;
+/* Respect people who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
-  50% {
-    transform: scale(1.3);
-    opacity: 1;
-    filter: drop-shadow(0 0 5px hsl(var(--primary)));
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
-}
-
-@keyframes temperature-container-glow {
-  0%,
-  100% {
-    border-color: hsl(var(--primary) / 0.2);
-    background-color: hsl(var(--card) / 0.8);
-  }
-  25% {
-    border-color: #60a5fa / 0.4; /* Blue */
-    background-color: hsl(217, 91%, 95% / 0.2); /* Light blue tint */
-  }
-  50% {
-    border-color: #f97316 / 0.4; /* Orange */
-    background-color: hsl(30, 91%, 95% / 0.2); /* Light orange tint */
-  }
-  75% {
-    border-color: #ef4444 / 0.4; /* Red */
-    background-color: hsl(0, 91%, 95% / 0.2); /* Light red tint */
-  }
-}
-
-@keyframes temperature-icon-flow {
-  0%,
-  100% {
-    color: #3b82f6;
-    transform: scale(1);
-  } /* Blue */
-  25% {
-    color: hsl(var(--primary));
-    transform: scale(1.1);
-  } /* Green (Normal) */
-  50% {
-    color: #f97316;
-    transform: scale(1.2);
-  } /* Orange */
-  75% {
-    color: #ef4444;
-    transform: scale(1.1);
-  } /* Red */
-}
-
-@keyframes solar-container-radiate {
-  0%,
-  100% {
-    box-shadow: 0 0 5px 0px #facc1566, inset 0 0 3px #fde04733;
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 15px 5px #fde04799, inset 0 0 8px #fef08a66;
-    transform: scale(1.03);
-  }
-}
-
-@keyframes solar-icon-radiate {
-  0%,
-  100% {
-    color: #facc15; /* yellow-400 */
-    transform: scale(1);
-    filter: drop-shadow(0 0 3px #fde047); /* yellow-300 */
-  }
-  50% {
-    color: #fde047; /* yellow-300 */
-    transform: scale(1.25);
-    filter: drop-shadow(0 0 12px #fef08a); /* yellow-200 */
-  }
-}
-
-@keyframes feedback-boing {
-  0% {
-    transform: scale3d(1, 1, 1);
-  }
-  10%,
-  20% {
-    transform: scale3d(0.95, 0.95, 0.95) rotate3d(0, 0, 1, -5deg);
-  }
-  30%,
-  50%,
-  70%,
-  90% {
-    transform: scale3d(1.15, 1.15, 1.15) rotate3d(0, 0, 1, 5deg);
-  }
-  40%,
-  60%,
-  80% {
-    transform: scale3d(1.15, 1.15, 1.15) rotate3d(0, 0, 1, -5deg);
-  }
-  100% {
-    transform: scale3d(1, 1, 1);
-  }
-}
-
-@keyframes feedback-icon-ping {
-  0%,
-  100% {
-    opacity: 0.7;
-    transform: scale(1) rotate(0deg);
-  }
-  25% {
-    transform: scale(1.2) rotate(-10deg);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.4) rotate(0deg);
-    filter: drop-shadow(0 0 10px hsl(var(--primary)));
-  }
-  75% {
-    transform: scale(1.2) rotate(10deg);
-  }
-}
-
-@keyframes moisture-bob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes moisture-icon-ripple {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.8;
-    color: #38bdf8;
-  } /* lightBlue-400 */
-  25% {
-    transform: scale(1.15);
-    opacity: 1;
-    color: #0ea5e9;
-  } /* sky-500 */
-  50% {
-    transform: scale(0.95);
-    opacity: 0.7;
-    color: #0284c7;
-  } /* sky-600 */
-  75% {
-    transform: scale(1.1);
-    opacity: 0.9;
-    color: #0369a1;
-  } /* sky-700 */
 }

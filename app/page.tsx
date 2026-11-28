@@ -1,400 +1,549 @@
-"use client"
-
-import React from "react"
-
-import { cn } from "@/lib/utils"
-import { useState } from "react"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
+import Link from "next/link"
 import {
+  Activity,
   ArrowRight,
-  Leaf,
-  Zap,
-  Brain,
-  Users,
-  CheckCircle,
-  MessageSquareHeart,
-  Sparkles,
+  BookOpen,
+  Camera,
+  Download,
   Droplets,
+  Eye,
+  HandHeart,
+  Leaf,
+  NotebookPen,
+  Recycle,
+  ShieldCheck,
   Sun,
   Thermometer,
-  Activity,
-  MessageCircle,
+  Volume2,
+  Waves,
 } from "lucide-react"
-import Link from "next/link"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { asset, site } from "@/lib/site"
+import { Button } from "@/components/ui/button"
+import { DeviceModel } from "@/components/device-model"
 
-// Section Component for consistent padding and optional background
-const Section = ({
-  children,
-  className,
-  id,
-  hasBackground = false,
-}: {
-  children: React.ReactNode
-  className?: string
-  id?: string
-  hasBackground?: boolean
-}) => {
+const signals = [
+  { icon: Droplets, label: "Soil moisture", className: "left-0 top-[14%]" },
+  { icon: Sun, label: "Light & solar", className: "right-0 top-[22%]" },
+  { icon: Thermometer, label: "Temperature", className: "left-[2%] top-[52%]" },
+  { icon: Activity, label: "Haptic pulse", className: "right-[2%] top-[60%]" },
+  { icon: Volume2, label: "Sound cues", className: "left-[22%] bottom-[4%]" },
+]
+
+const challenges = [
+  {
+    title: "Engagement fatigue",
+    text: "People abandon smart devices that feel purely functional. Another app with another notification is easy to ignore.",
+  },
+  {
+    title: "Over-datafication",
+    text: "A moisture reading of 31% means little to most people. Raw sensor data without context pushes non-technical users away.",
+  },
+  {
+    title: "Disconnection",
+    text: "Dashboards pull plant care onto a screen, away from the soil, the leaves and the light where it actually happens.",
+  },
+]
+
+const steps = [
+  {
+    n: "01",
+    icon: Waves,
+    title: "Sense",
+    text: "Probes in the soil read moisture, an infrared sensor reads temperature and a small solar cell reads the light the plant is getting.",
+  },
+  {
+    n: "02",
+    icon: Leaf,
+    title: "Interpret",
+    text: "Readings are compared with what that species needs, so NaturOS knows the difference between a thirsty fern and a cactus that is fine.",
+  },
+  {
+    n: "03",
+    icon: HandHeart,
+    title: "Speak",
+    text: "Instead of a number, the device answers with a gentle vibration, a short sound or a change in its little landscape screen. You feel it before you read it.",
+  },
+]
+
+const features = [
+  {
+    icon: Droplets,
+    title: "Water levels you can feel",
+    text: "Touch the device and it pulses softly when the soil is dry. No pop-up needed.",
+  },
+  {
+    icon: Volume2,
+    title: "Feedback through sound and haptics",
+    text: "Each need has its own short, calm cue, so care works without looking at a screen. Visual, sonic and haptic channels make it usable for more people.",
+  },
+  {
+    icon: Sun,
+    title: "Listen to the solar energy",
+    text: "The solar cell turns sunlight into sound. Bright windowsills hum; dim corners go quiet.",
+  },
+  {
+    icon: NotebookPen,
+    title: "Auto-journaling",
+    text: "Watering, light and temperature are logged over time, so you can see how a plant responds to your care.",
+    href: "/dashboard",
+    cta: "See the dashboard",
+  },
+  {
+    icon: Camera,
+    title: "Identify from a photo",
+    text: "Not sure what you brought home? Photograph a leaf or flower and get likely species with a confidence score.",
+    href: "/identify-plant",
+    cta: "How it works",
+  },
+  {
+    icon: BookOpen,
+    title: "Plant library",
+    text: "Care basics for common houseplants and herbs: light, water, temperature and whether they are safe around pets.",
+    href: "/plants",
+    cta: "Browse plants",
+  },
+]
+
+const parts: [string, string][] = [
+  ["Microcontroller", "Arduino Nano for the prototype; ESP32 for the connected version"],
+  ["Soil moisture", "Seeed Studio Grove capacitive moisture sensor"],
+  ["Temperature", "Crowtail infrared temperature sensor"],
+  ["Light & power", "Mini 5 V / 60 mA solar panel, also used as a light sensor"],
+  ["Display", "0.96″ 128×64 SSD1306 OLED showing a small landscape"],
+  ["Feedback", "Vibration motor and a piezo sound module"],
+  ["Enclosure", "3D-printed shell, modelled in Tinkercad (see the model below)"],
+]
+
+const process = [
+  {
+    title: "Research",
+    text: "A literature review on biophilic interaction design, plus interviews with plant owners about why they keep, forget and lose plants.",
+  },
+  {
+    title: "Prototyping",
+    text: "Breadboard first, then a soldered build with sensors, OLED, haptics and sound, housed in a 3D-printed shell.",
+  },
+  {
+    title: "Software",
+    text: "A React and Next.js dashboard, with plant identification through the Pl@ntNet API and early image classifiers trained in Teachable Machine.",
+  },
+  {
+    title: "Testing",
+    text: "Iterative sessions with users tuned the strength of the vibration, the choice of sounds and how much the dashboard should say.",
+  },
+]
+
+const tools = [
+  "Arduino IDE",
+  "ESP32",
+  "Tinkercad",
+  "Spline",
+  "Teachable Machine",
+  "Hugging Face",
+  "Pl@ntNet API",
+  "Next.js",
+  "React",
+  "Vercel",
+  "GitHub",
+  "Cursor",
+]
+
+const ethics = [
+  {
+    icon: Eye,
+    title: "An aid, not a replacement",
+    text: "NaturOS nudges you to look at your plant, not away from it. It is designed so people keep, and grow, their own observational skills.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Care with data",
+    text: "Plant photos are sent only to identify them and are not stored by this site. Sensor data and images are never repurposed without consent.",
+  },
+  {
+    icon: HandHeart,
+    title: "More than one way in",
+    text: "Every message is available as touch, sound and visuals, so the system works for people with low vision, hearing loss or screen fatigue.",
+  },
+  {
+    icon: Recycle,
+    title: "Sustainable by design",
+    text: "A small solar cell, low-power parts and a repairable printed case. Built to last, and to make energy use something you can hear.",
+  },
+]
+
+function SectionHeading({ eyebrow, title, intro, id }: { eyebrow: string; title: string; intro?: string; id: string }) {
   return (
-    <section
-      id={id}
-      className={cn(
-        "py-16 md:py-24",
-        hasBackground && "bg-card", // Use existing card color for section backgrounds
-        className,
-      )}
-    >
-      <div className="container">{children}</div>
-    </section>
-  )
-}
-
-// Feature Card Component
-const FeatureCard = ({
-  icon: Icon,
-  title,
-  description,
-}: {
-  icon: React.ElementType
-  title: string
-  description: string
-}) => {
-  return (
-    <Card className="bg-background shadow-soft-sm hover:shadow-soft-md transition-shadow h-full">
-      <CardHeader className="flex flex-row items-center gap-4 pb-4">
-        <div className="bg-primary/10 p-3 rounded-full">
-          <Icon className="h-6 w-6 text-primary" />
-        </div>
-        <CardTitle className="text-lg font-semibold text-foreground">{title}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <p className="text-sm text-muted-foreground">{description}</p>
-      </CardContent>
-    </Card>
-  )
-}
-
-// Draggable Environmental Reading Label Component
-const DraggableReadingLabel = ({
-  icon: Icon,
-  text,
-  initialPosition,
-  delay = 0,
-  animationType,
-}: {
-  icon: React.ElementType
-  text: string
-  initialPosition: { x: number; y: number }
-  delay?: number
-  animationType?: "haptics" | "temperature" | "solar" | "feedback" | "moisture"
-}) => {
-  const [position, setPosition] = useState(initialPosition)
-  const [isDragging, setIsDragging] = useState(false)
-  const [dragStart, setDragStart] = useState({ x: 0, y: 0 })
-
-  let labelAnimationClass = ""
-  let iconAnimationClass = ""
-  let initialIconColorClass = "text-primary" // Default icon color
-
-  if (animationType === "haptics") {
-    labelAnimationClass = "animate-[haptic-container-shake_1s_cubic-bezier(0.36,0.07,0.19,0.97)_infinite]"
-    iconAnimationClass = "animate-[haptic-icon-throb_1s_ease-in-out_infinite]"
-    initialIconColorClass = "text-primary"
-  } else if (animationType === "temperature") {
-    labelAnimationClass = "animate-[temperature-container-glow_6s_ease-in-out_infinite] border"
-    iconAnimationClass = "animate-[temperature-icon-flow_6s_ease-in-out_infinite]"
-    initialIconColorClass = ""
-  } else if (animationType === "solar") {
-    labelAnimationClass = "animate-[solar-container-radiate_3s_ease-in-out_infinite]"
-    iconAnimationClass = "animate-[solar-icon-radiate_3s_ease-in-out_infinite]"
-    initialIconColorClass = ""
-  } else if (animationType === "feedback") {
-    labelAnimationClass = "animate-[feedback-boing_3s_ease-out_infinite]"
-    iconAnimationClass = "animate-[feedback-icon-ping_1.5s_ease-in-out_infinite_0.5s]"
-  } else if (animationType === "moisture") {
-    labelAnimationClass = "animate-[moisture-bob_2.5s_ease-in-out_infinite]"
-    iconAnimationClass = "animate-[moisture-icon-ripple_4s_ease-in-out_infinite]"
-    initialIconColorClass = ""
-  }
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true)
-    setDragStart({
-      x: e.clientX - position.x,
-      y: e.clientY - position.y,
-    })
-    e.preventDefault()
-  }
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return
-
-    setPosition({
-      x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y,
-    })
-  }
-
-  const handleMouseUp = () => {
-    setIsDragging(false)
-  }
-
-  // Add global mouse event listeners when dragging
-  React.useEffect(() => {
-    if (isDragging) {
-      const handleGlobalMouseMove = (e: MouseEvent) => {
-        setPosition({
-          x: e.clientX - dragStart.x,
-          y: e.clientY - dragStart.y,
-        })
-      }
-
-      const handleGlobalMouseUp = () => {
-        setIsDragging(false)
-      }
-
-      document.addEventListener("mousemove", handleGlobalMouseMove)
-      document.addEventListener("mouseup", handleGlobalMouseUp)
-
-      return () => {
-        document.removeEventListener("mousemove", handleGlobalMouseMove)
-        document.removeEventListener("mouseup", handleGlobalMouseUp)
-      }
-    }
-  }, [isDragging, dragStart])
-
-  return (
-    <div
-      className={cn(
-        "absolute z-20 flex items-center space-x-2 bg-card/80 backdrop-blur-sm text-foreground px-3 py-1.5 rounded-lg shadow-soft-md text-xs md:text-sm animate-fadeIn cursor-move select-none",
-        labelAnimationClass,
-        isDragging && "cursor-grabbing shadow-lg scale-105",
-        !isDragging && "hover:shadow-lg transition-shadow",
-      )}
-      style={{
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        animationDelay: `${delay}ms`,
-        userSelect: "none",
-      }}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-    >
-      <Icon className={cn("h-4 w-4", initialIconColorClass, iconAnimationClass)} />
-      <span>{text}</span>
+    <div className="mb-12 max-w-2xl">
+      <p className="eyebrow mb-3">{eyebrow}</p>
+      <h2 id={id} className="text-3xl font-medium md:text-5xl">
+        {title}
+      </h2>
+      {intro && <p className="prose-body mt-5">{intro}</p>}
     </div>
   )
 }
 
-export default function LandingPage() {
+export default function HomePage() {
   return (
     <>
-      {/* Hero Section */}
-      <section className="relative py-20 md:py-32 lg:py-40 bg-gradient-to-br from-primary/5 via-background to-secondary/5 overflow-hidden">
-        <div className="absolute inset-0 opacity-30 animate-bg-pan bg-gradient-to-tr from-primary/10 via-secondary/10 to-primary/10 bg-[length:200%_200%]"></div>
-        <div className="container relative z-10 grid lg:grid-cols-2 items-center gap-12">
-          <div className="space-y-6 text-center lg:text-left">
-            <div className="inline-flex items-center space-x-2 bg-primary/10 text-primary px-3 py-1 rounded-full text-sm font-medium font-handwritten border border-primary/20">
-              <Leaf className="h-4 w-4" />
-              <span>An IoT System for Plant Lovers</span>
-            </div>
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
-              Fostering Deeper Connections Between People and Plants
-            </h1>
-            <p className="text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0">
-              NaturOS uses smart care and embodied interaction to create meaningful, intuitive relationships that go
-              beyond simple data.
+      {/* Hero */}
+      <section aria-labelledby="hero-title" className="relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_75%_40%,hsl(var(--ochre)/0.18),transparent_70%),radial-gradient(50%_60%_at_10%_90%,hsl(var(--primary)/0.10),transparent_70%)]"
+        />
+        <div className="container relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <p className="eyebrow mb-6">
+              <Leaf className="h-4 w-4 text-primary" aria-hidden="true" />
+              {site.tagline}
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
-              <Button
-                size="lg"
-                asChild
-                className="bg-primary hover:bg-primary/90 text-primary-foreground shadow-soft-sm hover:shadow-soft-md transform hover:scale-[1.02] transition-all duration-200 w-full sm:w-auto"
-              >
-                <Link href="#journey">
-                  Explore The Story
-                  <ArrowRight className="h-5 w-5 ml-2" />
+            <h1 id="hero-title" className="text-5xl font-medium leading-[1.05] md:text-6xl lg:text-7xl">
+              Plant care you can <em className="font-normal italic text-primary">feel</em>, not just read.
+            </h1>
+            <p className="prose-body mt-6 max-w-xl">
+              NaturOS is a small device that lives in your plant&apos;s pot and a web platform that goes with it. It
+              senses soil, light and temperature, and tells you what your plant needs through touch, sound and light
+              instead of another wall of numbers.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Button asChild size="lg">
+                <Link href="#how-it-works">
+                  See how it works <ArrowRight aria-hidden="true" />
                 </Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                asChild
-                className="border-primary/30 text-primary hover:bg-primary/10 hover:text-primary w-full sm:w-auto"
-              >
-                <Link href="#features">Learn More</Link>
+              <Button asChild size="lg" variant="outline">
+                <Link href="/dashboard">Open the dashboard demo</Link>
               </Button>
             </div>
           </div>
-          <div className="relative h-[350px] md:h-[450px] lg:h-[550px] flex items-center justify-center">
-            <Image
-              src="/images/naturos-device.png" // This is the central device image
-              alt="NaturOS IoT device with a plant"
-              width={350}
-              height={525}
-              className="object-contain animate-float z-10"
-              priority
-            />
-            {/* Draggable Environmental Reading Labels */}
-            <DraggableReadingLabel
-              icon={MessageCircle}
-              text="Feedback"
-              initialPosition={{ x: 50, y: 50 }}
-              delay={200}
-              animationType="feedback"
-            />
-            <DraggableReadingLabel
-              icon={Sun}
-              text="Solar"
-              initialPosition={{ x: 300, y: 120 }}
-              delay={400}
-              animationType="solar"
-            />
-            <DraggableReadingLabel
-              icon={Thermometer}
-              text="Temperature"
-              initialPosition={{ x: 50, y: 250 }}
-              delay={600}
-              animationType="temperature"
-            />
-            <DraggableReadingLabel
-              icon={Activity}
-              text="Haptics"
-              initialPosition={{ x: 300, y: 320 }}
-              delay={800}
-              animationType="haptics"
-            />
-            <DraggableReadingLabel
-              icon={Droplets}
-              text="Moisture"
-              initialPosition={{ x: 175, y: 400 }}
-              delay={1000}
-              animationType="moisture"
-            />
 
-            {/* Optional: decorative background elements */}
-            <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-primary/5 rounded-full blur-2xl"></div>
-            <div className="absolute -top-10 -left-10 w-32 h-32 bg-secondary/5 rounded-full blur-2xl"></div>
+          <div className="relative mx-auto aspect-[4/5] w-full max-w-md">
+            <Image
+              src={asset("/images/naturos-device.png")}
+              alt="Illustration of the NaturOS device: a soft, cream-coloured box with a small landscape screen and two probes pushed into the soil."
+              fill
+              priority
+              sizes="(min-width: 1024px) 28rem, 80vw"
+              className="object-contain motion-safe:animate-float"
+            />
+            <ul aria-label="What the device senses and how it responds" className="absolute inset-0">
+              {signals.map(({ icon: Icon, label, className }) => (
+                <li
+                  key={label}
+                  className={`absolute flex items-center gap-2 rounded-full border border-border bg-card/90 px-3 py-1.5 text-xs font-medium shadow-soft backdrop-blur md:text-sm ${className}`}
+                >
+                  <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
+                  {label}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
 
-      {/* About Us / Core Concept Section (Adapting "The Journey") */}
-      <Section id="journey">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          <div className="relative aspect-square lg:aspect-[4/5] rounded-2xl overflow-hidden shadow-soft-lg p-8 md:p-12 lg:p-16">
+      {/* Story */}
+      <section aria-labelledby="story" className="section border-t border-border">
+        <div className="container grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+          <div className="relative order-last aspect-[4/5] overflow-hidden rounded-2xl bg-card shadow-soft lg:order-first">
             <Image
-              src="/images/energy-awareness-device.jpeg"
-              alt="Hand-drawn illustration of a hand holding an energy monitoring device with a small landscape visible on its screen, symbolizing the shift from energy awareness to embodied connection."
+              src={asset("/images/energy-awareness-device.jpeg")}
+              alt="Hand-drawn illustration of a hand holding an energy monitor with a small landscape on its screen."
               fill
-              className="object-contain rounded-2xl overflow-hidden"
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover"
             />
           </div>
-          <div className="space-y-6">
-            <h2 className="text-3xl md:text-4xl font-bold text-foreground">
-              From Energy Awareness to{" "}
-              <span className="text-primary font-handwritten text-4xl md:text-5xl">Embodied Connection</span>
+          <div>
+            <p className="eyebrow mb-3">The story</p>
+            <h2 id="story" className="text-3xl font-medium md:text-5xl">
+              From energy awareness to embodied connection
             </h2>
-            <p className="text-muted-foreground leading-relaxed">
-              NaturOS began with a simple question: how can technology make us feel more connected to the world around
-              us? An experiment with solar energy revealed that data alone can make interactions transactional, not
-              relational. This insight pivoted the project towards plants—living entities that invite a more intuitive,
-              caring engagement.
-            </p>
-            <div className="bg-primary/5 p-6 rounded-lg border border-primary/10 space-y-3">
-              <h4 className="font-semibold text-foreground flex items-center">
-                <Sparkles className="h-5 w-5 text-primary mr-2" />
-                Core Design Question:
-              </h4>
-              <p className="text-sm text-muted-foreground italic">
-                "How can IoT and AI mediate a deeper, emotionally resonant connection between people and plants, moving
-                beyond mere automation?"
+            <div className="prose-body mt-6 space-y-4">
+              <p>
+                NaturOS started with a broader question: can technology make us feel more connected to the world
+                around us? A first experiment turned solar energy into something you could see and hear.
+              </p>
+              <p>
+                It taught an important lesson. When the experience was only data, people treated it as a
+                transaction. They checked it, then forgot it. So the project turned to plants: living things that
+                already invite care, patience and touch.
               </p>
             </div>
-            <Button asChild variant="link" className="text-primary hover:text-primary/80 px-0">
-              <Link href="/mission">
-                Discover Our Values <ArrowRight className="h-4 w-4 ml-1" />
-              </Link>
+            <figure className="mt-8 border-l-4 border-ochre pl-6">
+              <blockquote className="font-display text-xl leading-snug md:text-2xl">
+                “How might we design IoT systems that help people build deeper, emotionally resonant relationships
+                with their plants, moving beyond automation into embodied, ritual care?”
+              </blockquote>
+              <figcaption className="mt-3 text-sm text-muted-foreground">The design question</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      {/* Challenges */}
+      <section aria-labelledby="challenges" className="section bg-card">
+        <div className="container">
+          <SectionHeading
+            id="challenges"
+            eyebrow="The problem"
+            title="Smart plant tools mostly make care feel like admin"
+            intro="Most IoT plant sensors turn the relationship into monitoring. Research and interviews pointed to three reasons people stop using them."
+          />
+          <ol className="grid gap-6 md:grid-cols-3">
+            {challenges.map((c, i) => (
+              <li key={c.title} className="rounded-xl border border-border bg-background p-6">
+                <span className="font-display text-4xl text-ochre" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 text-xl font-medium">{c.title}</h3>
+                <p className="mt-2 text-muted-foreground">{c.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section aria-labelledby="how-it-works" className="section">
+        <div className="container">
+          <SectionHeading
+            id="how-it-works"
+            eyebrow="How it works"
+            title="Sense, interpret, speak"
+            intro="NaturOS treats a plant's needs as signals to be felt, not figures to be checked. One loop runs quietly in the pot."
+          />
+          <ol className="grid gap-6 md:grid-cols-3">
+            {steps.map(({ n, icon: Icon, title, text }) => (
+              <li key={title} className="relative rounded-xl border border-border bg-card p-6 shadow-soft">
+                <div className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-sm text-muted-foreground" aria-hidden="true">
+                    {n}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-2xl font-medium">{title}</h3>
+                <p className="mt-2 text-muted-foreground">{text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <figure className="mt-16 overflow-hidden rounded-2xl border border-border bg-card">
+            <Image
+              src={asset("/images/case/device.png")}
+              alt="NaturOS concept board. Left: 'Reconnect with nature. Live mindfully.' Right: two watercolour drawings of the device standing in water, the second one vibrating, with ripples spreading around its probes."
+              width={1024}
+              height={528}
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className="h-auto w-full"
+            />
+            <figcaption className="p-4 text-sm text-muted-foreground">
+              Concept board: the device at rest, and the device asking for attention through vibration.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section aria-labelledby="features" className="section bg-card">
+        <div className="container">
+          <SectionHeading
+            id="features"
+            eyebrow="Features"
+            title="What NaturOS does"
+            intro="The device handles the moment-to-moment care. The web platform keeps the longer story."
+          />
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {features.map(({ icon: Icon, title, text, href, cta }) => (
+              <li key={title} className="flex flex-col rounded-xl border border-border bg-background p-6">
+                <span className="grid h-10 w-10 place-items-center rounded-lg bg-accent text-primary">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-sans text-lg font-semibold">{title}</h3>
+                <p className="mt-2 flex-1 text-muted-foreground">{text}</p>
+                {href && (
+                  <Link
+                    href={href}
+                    className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {cta} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">: {title}</span>
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* Hardware */}
+      <section aria-labelledby="hardware" className="section">
+        <div className="container grid items-start gap-12 lg:grid-cols-[1.4fr_1fr]">
+          <figure className="overflow-hidden rounded-2xl border border-border bg-card">
+            <Image
+              src={asset("/images/case/hardware.png")}
+              alt="Labelled wiring of the prototype: an Arduino Nano on a breadboard, connected to an infrared temperature sensor, a capacitive soil moisture sensor, a small OLED display and a mini solar panel."
+              width={1024}
+              height={547}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              className="h-auto w-full"
+            />
+            <figcaption className="p-4 text-sm text-muted-foreground">The first working prototype, wired on a breadboard.</figcaption>
+          </figure>
+          <div>
+            <p className="eyebrow mb-3">Hardware</p>
+            <h2 id="hardware" className="text-3xl font-medium md:text-4xl">
+              What&apos;s inside
+            </h2>
+            <p className="prose-body mt-4">Off-the-shelf, low-power parts, chosen so the device can be rebuilt and repaired.</p>
+            <dl className="mt-8 divide-y divide-border border-y border-border">
+              {parts.map(([k, v]) => (
+                <div key={k} className="grid grid-cols-[8.5rem_1fr] gap-4 py-3 text-sm">
+                  <dt className="font-semibold">{k}</dt>
+                  <dd className="text-muted-foreground">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+
+        <div className="container mt-20 grid items-center gap-12 lg:grid-cols-[1fr_1.1fr]">
+          <div className="lg:order-last">
+            <DeviceModel />
+          </div>
+          <div>
+            <p className="eyebrow mb-3">The enclosure</p>
+            <h3 className="text-3xl font-medium md:text-4xl">Turn it around</h3>
+            <p className="prose-body mt-4">
+              The shell was modelled in Tinkercad and 3D printed. It holds the electronics in a soft, upright body
+              with a window for the screen, five slots that let sound out, and two flat probes that reach into the
+              soil. It&apos;s small enough to sit in a
+              pot without taking over.
+            </p>
+            <dl className="mt-6 grid grid-cols-3 gap-4 text-sm">
+              {[
+                ["Width", "46 mm"],
+                ["Depth", "34 mm"],
+                ["Height", "134 mm"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-border bg-card p-3">
+                  <dt className="text-muted-foreground">{k}</dt>
+                  <dd className="mt-1 font-display text-xl tabular-nums">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-xs text-muted-foreground">Height includes the probes.</p>
+            <Button asChild variant="outline" className="mt-6">
+              <a href={asset("/models/naturos-device.stl")} download="naturos-enclosure.stl">
+                <Download aria-hidden="true" /> Download the STL (1.1 MB)
+              </a>
             </Button>
           </div>
         </div>
-      </Section>
+      </section>
 
-      {/* Features Section */}
-      <Section id="features" hasBackground>
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-bold text-foreground">How NaturOS Nurtures</h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mt-3">
-            Explore the key features designed to enhance your bond with your green companions.
+      {/* Process */}
+      <section aria-labelledby="process" className="section bg-card">
+        <div className="container">
+          <SectionHeading
+            id="process"
+            eyebrow="Process"
+            title="Three weeks of research through design"
+            intro="Explore, listen, reconceptualise, prototype, print, test, repeat. Each round put a physical thing in front of people as early as possible."
+          />
+          <ol className="grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-4">
+            {process.map((p, i) => (
+              <li key={p.title} className="border-t-2 border-primary pt-5">
+                <span className="text-sm font-semibold text-muted-foreground">Phase {i + 1}</span>
+                <h3 className="mt-1 text-xl font-medium">{p.title}</h3>
+                <p className="mt-2 text-muted-foreground">{p.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <figure className="mt-16 overflow-hidden rounded-2xl border border-border bg-background">
+            <Image
+              src={asset("/images/case/behind-the-scenes.png")}
+              alt="Ten photos from the making of NaturOS, labelled Explore, Develop and listen, Reconceptualise, Select, Integration, Prototype, Simulate, 3D print, Develop and Evaluate."
+              width={1024}
+              height={542}
+              sizes="(min-width: 1280px) 1216px, 100vw"
+              className="h-auto w-full"
+            />
+            <figcaption className="p-4 text-sm text-muted-foreground">
+              Behind the scenes, from the first breadboard to the printed enclosure in soil. Sound module by Ralf
+              Schreiber.
+            </figcaption>
+          </figure>
+
+          <div className="mt-12">
+            <h3 className="font-sans text-sm font-semibold">Tools used</h3>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {tools.map((t) => (
+                <li key={t} className="rounded-full border border-border bg-background px-3 py-1 text-sm text-muted-foreground">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* Ethics */}
+      <section aria-labelledby="ethics" className="section">
+        <div className="container">
+          <SectionHeading
+            id="ethics"
+            eyebrow="Values"
+            title="Ethics and accessibility"
+            intro="Technology that sits in someone's home, and next to something they care for, has to earn its place."
+          />
+          <ul className="grid gap-6 sm:grid-cols-2">
+            {ethics.map(({ icon: Icon, title, text }) => (
+              <li key={title} className="flex gap-5 rounded-xl border border-border bg-card p-6">
+                <Icon className="mt-1 h-6 w-6 shrink-0 text-primary" aria-hidden="true" />
+                <div>
+                  <h3 className="font-sans text-lg font-semibold">{title}</h3>
+                  <p className="mt-2 text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p className="prose-body mt-10 max-w-3xl">
+            Next, NaturOS could grow beyond the windowsill: shared devices for community gardens, and plant stories
+            passed between neighbours.
           </p>
         </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <FeatureCard
-            icon={Zap}
-            title="Smart Sensing & Care"
-            description="Monitors soil moisture, light, and temperature, providing timely, intuitive care prompts instead of just raw data."
-          />
-          <FeatureCard
-            icon={Brain}
-            title="AI-Powered Insights"
-            description="Leverages AI for plant identification and health diagnosis, offering understandable insights and actionable advice."
-          />
-          <FeatureCard
-            icon={MessageSquareHeart}
-            title="Embodied Interaction"
-            description="Moves beyond screens to explore haptic feedback and ambient cues, allowing you to 'feel' your plant's needs."
-          />
-          <FeatureCard
-            icon={Leaf}
-            title="Personalized Plant Profiles"
-            description="Create detailed profiles for each plant, tracking their growth, care history, and unique characteristics."
-          />
-          <FeatureCard
-            icon={Users}
-            title="Community & Learning"
-            description="Connect with other plant lovers, share experiences, and learn through interactive modules and AI guidance."
-          />
-          <FeatureCard
-            icon={CheckCircle}
-            title="Sustainable by Design"
-            description="Built with a focus on longevity and mindful resource use, encouraging a sustainable approach to plant care."
-          />
-        </div>
-      </Section>
+      </section>
 
-      {/* Call to Action Section (Adapting "Build Wius") */}
-      <Section id="contact" className="bg-primary text-primary-foreground">
-        <div className="text-center max-w-3xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-6">Join the NaturOS Vision</h2>
-          <p className="text-lg text-primary-foreground/80 mb-8">
-            NaturOS is more than a product; it's a movement towards more empathetic and sustainable technology. If
-            you're passionate about innovative interaction design, plant science, or fostering our collective
-            relationship with nature, let's connect.
+      {/* Contact */}
+      <section aria-labelledby="contact" className="bg-primary text-primary-foreground">
+        <div className="container py-20 text-center md:py-24">
+          <h2 id="contact" className="mx-auto max-w-2xl text-3xl font-medium md:text-5xl">
+            Interested in calmer, more caring technology?
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-lg opacity-90">
+            If you work on interaction design, plant science or tech for nature connection, I&apos;d love to hear from
+            you.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button
-              size="lg"
-              variant="secondary"
-              asChild
-              className="bg-card text-primary hover:bg-card/90 shadow-soft-sm hover:shadow-soft-md transform hover:scale-[1.02] transition-all duration-200 w-full sm:w-auto"
-            >
-              <Link href="/contact">Collaborate With Me</Link>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <Button asChild size="lg" variant="secondary">
+              <a href={`mailto:${site.email}?subject=NaturOS`}>Email {site.author.name.split(" ")[0]}</a>
             </Button>
             <Button
+              asChild
               size="lg"
               variant="outline"
-              asChild
-              className="bg-transparent border-primary-foreground/50 text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary w-full sm:w-auto"
+              className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
             >
-              <Link href="https://github.com" target="_blank" rel="noopener noreferrer">
-                View on GitHub
-              </Link>
+              <a href={site.caseStudy}>Read the full case study</a>
             </Button>
           </div>
         </div>
-      </Section>
+      </section>
     </>
   )
 }
